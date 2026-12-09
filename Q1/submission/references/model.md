@@ -2,6 +2,8 @@
 
 Read `examples/demo.json` for an executable synthetic example. All coordinates and font sizes are points (72 pt/in). Canvas `width_mm` and `height_mm` determine physical size; omit height for content-fit sizing. `dpi` controls raster exports. `font` is an SVG family string; choose an actually installed font with glyph coverage. `font_size` defaults to 9 pt; `min_font_size` is a task constraint, default 7 pt. Explicit coordinates override deterministic left-to-right DAG layout. Feedback/cycles use a grid and require visual routing review.
 
+Use one explicit family name when exact typography matters. `canvas.strict_font: true` rejects a PDF that substitutes any other family (including CJK/symbol fallback); `canvas.require_embedded_fonts: true` rejects unembedded PDF fonts. Both default to false, which still records substitutions and embedding problems. CLI flags of the same names (hyphenated) can enable these policies. These checks do not install fonts. Run `doctor` and inspect actual PDF fonts before assuming a system font is used by the selected backend. The editable SVG keeps live text and therefore still depends on font availability when reopened elsewhere.
+
 Required top-level fields: `version: 1`, `title`, nonempty `nodes`, `edges`, `sources`.
 
 - `sources`: objects with unique `id`, relative `path` within `--source-root`, optional `sha256` lock. Text is read as UTF-8; PDF needs PyMuPDF and page-level evidence. Binary/image sources can be hashed; use `kind: visual`, a precise `locator`, `observation`, and `reviewed: true` only after actually viewing them. A boolean is a recorded human/agent assertion, not machine proof.

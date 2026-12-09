@@ -11,6 +11,10 @@ import sys
 import unicodedata
 import xml.etree.ElementTree as ET
 
+# Also support importlib-based harnesses that do not add the sibling directory.
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 NS = 'http://www.w3.org/2000/svg'
 INK = 'http://www.inkscape.org/namespaces/inkscape'
 ET.register_namespace('', NS)
@@ -167,6 +171,10 @@ def validate(model, root):
         if not isinstance(color, str) or not COLOR.fullmatch(color):
             fail(f'{category}: invalid color')
     canvas = model.get('canvas', {})
+    if 'font' in canvas and (not isinstance(canvas['font'], str) or not canvas['font'].strip()):
+        fail('canvas font must be a nonempty family name')
+    for key in ('strict_font', 'require_embedded_fonts'):
+        if key in canvas and not isinstance(canvas[key], bool): fail('canvas '+key+' must be boolean')
     for k in ('width_mm', 'height_mm', 'dpi', 'font_size', 'stroke_width', 'min_font_size'):
         if k in canvas and (not isinstance(canvas[k], (float, int)) or not math.isfinite(canvas[k]) or canvas[k] <= 0):
             fail(f'canvas {k} must be positive and finite')
@@ -372,44 +380,16 @@ def render(model):
         label(layers['legend'],'uncertain relationship',60,yy,fs-1,'start'); yy+=18
     for line in note_lines:
         label(layers['legend'],line,24,yy+8,fs-1,'start'); yy+=14
+    # Some SVG converters ignore a family inherited only from the root element.
+    # Keep live text, but give every text object an explicit presentation attribute.
+    for text in root.iter('{'+NS+'}text'):
+        text.set('font-family', canvas.get('font', 'sans-serif'))
     return ET.tostring(root, encoding='utf-8', xml_declaration=True), warnings, (width,height)
 
 
-def export(svg, out, size, dpi):
-    report={'status':'failed','files':[], 'warnings':[]}
-    try:
-        fitz=pdf_module()
-        with fitz.open(stream=svg,filetype='svg') as document:
-            pdfdata=document.convert_to_pdf()
-        with fitz.open(stream=pdfdata,filetype='pdf') as pdf:
-            pdf.save(out/'figure.pdf')
-            page=pdf[0]; report['pdf_page_pt']=[page.rect.width,page.rect.height]
-            report['pdf_fonts']=[list(font) for font in page.get_fonts(full=True)]
-            report['font_embedding']=[{'name':font[3], 'embedded':bool(pdf.extract_font(font[0])[3]) if font[0] else False} for font in page.get_fonts(full=True)]
-            if any(not font['embedded'] for font in report['font_embedding']):
-                report['warnings'].append('one or more PDF fonts are not embedded')
-            report['warnings'].append('verify PDF font substitution and glyph coverage against the requested font')
-            report['pdf_text_characters']=len(page.get_text().strip())
-            if not report['pdf_text_characters']: report['warnings'].append('PDF text may be outlined; editable text remains in SVG')
-            if max(abs(page.rect.width-size[0]),abs(page.rect.height-size[1]))>.5:
-                report['warnings'].append('PDF physical dimensions differ from SVG')
-            pix=page.get_pixmap(dpi=int(dpi),alpha=False)
-            pix.save(out/'figure.png'); report['pixels']=[pix.width,pix.height]
-        report['files']=['figure.pdf','figure.png']
-        report['target_dpi']=dpi
-        try:
-            from PIL import Image
-            with Image.open(out/'figure.png') as im:
-                im.save(out/'figure.png',dpi=(dpi,dpi))
-            with Image.open(out/'figure.png') as im:
-                report['recorded_dpi']=im.info.get('dpi'); report['color_mode']=im.mode
-                im.verify()
-        except ImportError:
-            report['warnings'].append('Pillow absent; PNG DPI metadata not independently checked')
-        report['status']='rendered_requires_visual_review'
-    except Exception as exc:
-        report['error']=str(exc)
-    return report
+def export(svg, out, size, dpi, **options):
+    from render_support import export_svg
+    return export_svg(svg, out, size, dpi, **options)
 
 
 def build(args):
@@ -441,7 +421,12 @@ def build(args):
         raise
     (out/'figure.svg').write_bytes(svg)
     qa['warnings']+=layout
-    qa['export']=export(svg,out,size,model.get('canvas',{}).get('dpi',300))
+    canvas=model.get('canvas',{})
+    qa['export']=export(svg,out,size,canvas.get('dpi',300),
+                        engines=getattr(args,'renderers','pymupdf,inkscape,cairosvg').split(','),
+                        timeout=getattr(args,'render_timeout',30),font=canvas.get('font','sans-serif'),
+                        strict_font=getattr(args,'strict_font',False) or canvas.get('strict_font',False),
+                        require_embedded=getattr(args,'require_embedded_fonts',False) or canvas.get('require_embedded_fonts',False))
     qa['status']='partial' if qa['export']['status']=='failed' else 'generated_requires_review'
     qa['artifacts']={p.name:{'bytes':p.stat().st_size,'sha256':digest(p.read_bytes())} for p in out.iterdir() if p.is_file()}
     save(out/'qa.json',qa)
@@ -495,8 +480,24 @@ def contract(args):
 
 
 def main():
+    from render_support import add_options, doctor, font_probe, dump
     parser=argparse.ArgumentParser(description=__doc__); sub=parser.add_subparsers(dest='command',required=True)
     b=sub.add_parser('build'); b.add_argument('--model',required=True); b.add_argument('--source-root',required=True); b.add_argument('--out',required=True); b.set_defaults(func=build)
+    add_options(b)
+    d=sub.add_parser('doctor',help='real PDF/PNG smoke test and font diagnostics')
+    d.add_argument('--out',required=True); d.add_argument('--model'); d.add_argument('--resources')
+    d.add_argument('--font',default='sans-serif'); d.add_argument('--font-file')
+    d.add_argument('--sample-text',help='override default CJK/Greek/math sample; model characters are still included')
+    add_options(d); d.set_defaults(func=doctor)
+    f=sub.add_parser('font-check',help='inspect selected font face glyph coverage; does not render')
+    f.add_argument('--font',default='sans-serif'); f.add_argument('--font-file')
+    f.add_argument('--text',default='科研示意图 ABC αβγ μm H₂O x² −'); f.add_argument('--out',required=True)
+    def check_font(args):
+        if Path(args.out).exists(): raise ValueError('font report exists; use a fresh output path')
+        report=font_probe(args.font,args.text,args.font_file); dump(args.out,report)
+        print(json.dumps(report,ensure_ascii=True))
+        return 0 if report['status']=='selected_face_covers_sample' else 3
+    f.set_defaults(func=check_font)
     p=sub.add_parser('patch'); p.add_argument('--model',required=True); p.add_argument('--patch',required=True); p.add_argument('--out',required=True); p.set_defaults(func=patch)
     c=sub.add_parser('contract'); c.add_argument('--case',required=True); c.add_argument('--result',required=True); c.set_defaults(func=contract)
     args=parser.parse_args()

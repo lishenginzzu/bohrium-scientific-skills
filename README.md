@@ -8,11 +8,14 @@
 
 正式提交目录是 `Q1/submission`；示例明确为合成接口演示，不是正式案例答案。
 
-安装可选渲染依赖后执行：
+当前版本包含真实试渲染、后端自动切换、超时限制、CJK/数学符号缺字检查与严格字体策略。44 项本地行为测试通过，实际竞赛分数仍待平台评测。
+
+安装推荐渲染与检查依赖后执行：
 
 ```bash
 python -m pip install -r Q1/submission/requirements.txt
 python Q1/tests/test_schematic.py
+python Q1/submission/scripts/schematic.py doctor --out render-check-v1
 python Q1/submission/scripts/schematic.py build --model Q1/submission/examples/demo.json --source-root Q1/submission/examples --out demo-output
 ```
 

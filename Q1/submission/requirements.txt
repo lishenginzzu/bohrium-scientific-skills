@@ -1,5 +1,8 @@
 # Python 3.10+; SVG, validation and patches use only the standard library.
-# Optional: actual PNG/PDF rendering and metadata/schema validation.
+# Recommended environment for actual PNG/PDF rendering and metadata/schema checks.
+# SVG-only operations do not need these packages. No runtime auto-install is done.
 PyMuPDF>=1.24,<3
 Pillow>=10,<13
 jsonschema>=4.20,<5
+# Alternate PDF inspection when using Inkscape/CairoSVG without PyMuPDF.
+pypdf>=4,<7

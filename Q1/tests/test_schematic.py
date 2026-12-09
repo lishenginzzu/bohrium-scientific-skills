@@ -5,7 +5,9 @@ import importlib.util
 import json
 from pathlib import Path
 import tempfile
+import subprocess
 import unittest
+from unittest import mock
 import xml.etree.ElementTree as ET
 
 BASE = Path(__file__).resolve().parents[1]
@@ -13,6 +15,7 @@ SK = BASE / 'submission'
 spec = importlib.util.spec_from_file_location('schematic', SK / 'scripts/schematic.py')
 s = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(s)
+import render_support as rendering
 
 
 class SchematicChecks(unittest.TestCase):
@@ -183,6 +186,154 @@ class SchematicChecks(unittest.TestCase):
             model['nodes'][0]['evidence'][0]['page']=2
             errors,_,_=s.validate(model,root)
             self.assertTrue(any('quote not found' in e for e in errors))
+
+    def test_text_font_is_explicit_and_pdf_is_sans(self):
+        raw,_,size=s.render(self.model)
+        root=ET.fromstring(raw)
+        self.assertTrue(all(t.get('font-family')=='sans-serif' for t in root.iter('{'+s.NS+'}text')))
+        with tempfile.TemporaryDirectory() as d:
+            report=s.export(raw,Path(d),size,150,engines=('pymupdf',))
+            self.assertEqual(report['status'],'rendered_requires_visual_review')
+            self.assertFalse(any('Times' in name for name in report['actual_fonts']))
+            self.assertEqual(report['missing_characters'],[])
+
+    def test_cjk_greek_and_superscripts_survive_real_export(self):
+        raw='<svg xmlns="http://www.w3.org/2000/svg" width="400pt" height="80pt"><rect width="100%" height="100%" fill="white"/><text x="10" y="30" font-size="14" font-family="sans-serif">科研示意图 αβγ μm H₂O x² −</text></svg>'.encode()
+        with tempfile.TemporaryDirectory() as d:
+            report=s.export(raw,Path(d),(400,80),150,engines=('pymupdf',))
+            self.assertEqual(report['status'],'rendered_requires_visual_review')
+            self.assertEqual(report['missing_characters'],[])
+            self.assertEqual(report['zero_glyphs'],0)
+            self.assertTrue(report['font_substitutions_or_fallbacks'])
+
+    def test_unknown_font_rejected_in_strict_mode(self):
+        self.model['canvas']['font']='FontThatDoesNotExistForTest'
+        raw,_,size=s.render(self.model)
+        with tempfile.TemporaryDirectory() as d:
+            report=s.export(raw,Path(d),size,150,engines=('pymupdf',),font=self.model['canvas']['font'],strict_font=True)
+            self.assertEqual(report['status'],'failed')
+            self.assertTrue(report['attempts'][0]['font_substitutions_or_fallbacks'])
+            self.assertFalse((Path(d)/'figure.pdf').exists())
+
+    def test_lost_character_rejects_preview(self):
+        raw='<svg xmlns="http://www.w3.org/2000/svg" width="150pt" height="80pt"><text x="10" y="30" font-size="14">Test \U0010FFFF</text></svg>'.encode()
+        with tempfile.TemporaryDirectory() as d:
+            report=s.export(raw,Path(d),(150,80),100,engines=('pymupdf',))
+            self.assertEqual(report['status'],'failed')
+            self.assertTrue(report['attempts'][0].get('missing_characters') or report['attempts'][0].get('zero_glyphs'))
+
+    def test_timeout_falls_through_to_actual_renderer(self):
+        raw,_,size=s.render(self.model); original_run=rendering.run
+        calls=[]
+        def first_times_out(command,timeout):
+            calls.append(command)
+            if len(calls)==1: raise subprocess.TimeoutExpired(command,timeout)
+            return original_run(command,timeout)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(rendering,'run',side_effect=first_times_out):
+            report=s.export(raw,Path(d),size,150,engines=('inkscape','pymupdf'))
+            self.assertEqual(report['renderer'],'pymupdf')
+            self.assertEqual(report['attempts'][0]['status'],'timeout')
+            self.assertEqual(report['status'],'rendered_requires_visual_review')
+
+    def test_failed_attempt_files_cannot_be_promoted(self):
+        raw,_,size=s.render(self.model); original_run=rendering.run; calls=[]
+        def first_crashes(command,timeout):
+            calls.append(command)
+            if len(calls)==1:
+                directory=Path(command[-1]).parent
+                (directory/'figure.pdf').write_bytes(b'%PDF-broken')
+                return subprocess.CompletedProcess(command,2,'','simulated renderer crash')
+            return original_run(command,timeout)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(rendering,'run',side_effect=first_crashes):
+            report=s.export(raw,Path(d),size,150,engines=('inkscape','pymupdf'))
+            self.assertEqual(report['renderer'],'pymupdf')
+            self.assertNotEqual((Path(d)/'figure.pdf').read_bytes(),b'%PDF-broken')
+
+    def test_all_renderers_fail_leaves_no_final_preview(self):
+        raw,_,size=s.render(self.model)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(rendering,'run',side_effect=RuntimeError('backend unavailable')):
+            report=s.export(raw,Path(d),size,150)
+            self.assertEqual(len(report['attempts']),3)
+            self.assertEqual(report['status'],'failed')
+            self.assertEqual(list(Path(d).iterdir()),[])
+
+    def test_oversized_raster_blocked_before_process(self):
+        raw,_,_=s.render(self.model)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(rendering,'run') as launch:
+            report=s.export(raw,Path(d),(10000,10000),300)
+            self.assertEqual(report['status'],'failed'); launch.assert_not_called()
+
+    def test_blank_png_rejected(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'blank.png'; Image.new('RGB',(100,100),'white').save(path)
+            with self.assertRaisesRegex(ValueError,'blank'):
+                rendering.audit_png(path,(72,72),100)
+
+    def test_wrong_png_dimensions_rejected(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'wrong.png'; Image.new('RGB',(99,99),'white').save(path)
+            with self.assertRaisesRegex(ValueError,'dimensions'):
+                rendering.audit_png(path,(72,72),150)
+
+    def test_existing_export_is_preserved(self):
+        raw,_,size=s.render(self.model)
+        with tempfile.TemporaryDirectory() as d:
+            target=Path(d)/'figure.pdf'; target.write_bytes(b'existing')
+            report=s.export(raw,Path(d),size,150)
+            self.assertEqual(report['status'],'failed'); self.assertEqual(target.read_bytes(),b'existing')
+
+    def test_font_file_probe_reports_real_glyph_gaps(self):
+        with tempfile.TemporaryDirectory() as d:
+            fitz=s.pdf_module(); path=Path(d)/'font.bin'
+            path.write_bytes(fitz.Font('helv').buffer)
+            report=rendering.font_probe('Helvetica','A中',str(path))
+            self.assertEqual(report['status'],'missing_glyphs_in_selected_face')
+            self.assertIn('中',[x['character'] for x in report['missing_in_selected_face']])
+
+    def test_pdf_dimensions_and_required_embedding(self):
+        with tempfile.TemporaryDirectory() as d:
+            fitz=s.pdf_module(); path=Path(d)/'test.pdf'
+            with fitz.open() as pdf:
+                pdf.new_page(width=100,height=100).insert_text((10,20),'ABC'); pdf.save(path)
+            report=rendering.audit_pdf(path,(200,100),['ABC'],'sans-serif',require_embedded=True)
+            self.assertTrue(any('dimensions' in e for e in report['errors']))
+            self.assertTrue(any('unembedded' in e for e in report['errors']))
+
+    @unittest.skipUnless(importlib.util.find_spec('pypdf'),'pypdf optional auditor not installed')
+    def test_pypdf_inspection_without_mupdf(self):
+        raw,_,size=s.render(self.model)
+        with tempfile.TemporaryDirectory() as d:
+            directory=Path(d)
+            s.export(raw,directory,size,150,engines=('pymupdf',))
+            with mock.patch.object(rendering,'fitz_module',side_effect=ImportError('simulate no PyMuPDF inspector')):
+                report=rendering.audit_pdf(directory/'figure.pdf',size,rendering.expected_text(raw),'sans-serif')
+            self.assertEqual(report['pdf_decoder'],'pypdf')
+            self.assertEqual(report['errors'],[])
+            self.assertIsNone(report['zero_glyphs'])
+
+    def test_failed_pair_publication_removes_own_partial_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); source=root/'source'; target=root/'target'; source.mkdir(); target.mkdir()
+            (source/'figure.pdf').write_bytes(b'pdf'); (source/'figure.png').write_bytes(b'png')
+            (target/'keep.txt').write_text('existing',encoding='utf-8')
+            original=rendering.os.replace; count=[]
+            def fail_second(a,b):
+                count.append(a)
+                if len(count)==2: raise OSError('simulated publication failure')
+                return original(a,b)
+            with mock.patch.object(rendering.os,'replace',side_effect=fail_second):
+                with self.assertRaises(OSError): rendering.publish_pair(source,target)
+            self.assertEqual([f.name for f in target.iterdir()],['keep.txt'])
+
+    def test_publication_error_cannot_report_success(self):
+        raw,_,size=s.render(self.model)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(rendering,'publish_pair',side_effect=OSError('simulated permission failure')):
+            report=s.export(raw,Path(d),size,150,engines=('pymupdf',))
+            self.assertEqual(report['status'],'failed')
+            self.assertEqual(report['attempts'][0]['status'],'failed')
+            self.assertEqual(report['files'],[])
 
 
 if __name__=='__main__':
