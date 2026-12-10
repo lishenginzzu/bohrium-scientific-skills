@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "purpose": "Reusable formatting defaults for source-trace-schematic. These are starting points, not journal rules.",
+    "note": "Always override with the concrete case's dimensions, DPI, fonts and color-profile requirements."
+  },
+  "palettes": {
+    "colorblind_safe_qualitative": ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#F0E442", "#56B4E9", "#E69F00", "#000000"],
+    "grayscale_safe": ["#FFFFFF", "#E6E6E6", "#BFBFBF", "#999999", "#737373", "#4D4D4D", "#262626"],
+    "soft_light": ["#DCEAF5", "#F6E6BF", "#E2EFDA", "#F2DCDB", "#DEEAF6"],
+    "paired_group_compartments": {"fill": "#F7F9FC", "stroke": "#98A9BA"},
+    "usage_note": "Use soft_light for node fills with dark text; colorblind_safe_qualitative is suited for accents/strokes or auto-contrasted dark node fills."
+  },
+  "node_shapes": {
+    "box": "entity / molecule / generic component",
+    "ellipse": "state / process / condition",
+    "diamond": "decision / branch",
+    "hexagon": "container / complex",
+    "parallelogram": "input / output / data"
+  },
+  "edge_styles": {
+    "activation": "solid line, filled triangle arrowhead",
+    "flow": "solid line, open arrowhead",
+    "temporal": "dashed (6 3) line, open arrowhead",
+    "inhibition": "solid line, T-bar",
+    "association": "solid line, no arrowhead",
+    "uncertain": "overlaid dash pattern (4 3)"
+  },
+  "canvas_defaults": {"width_mm": 180, "font_size": 9, "min_font_size": 7, "dpi": 300, "stroke_width": 1.2},
+  "export_presets": {
+    "print_300dpi": {"dpi": 300, "color": "RGB", "note": "acceptable for many journals; verify target requirements"},
+    "high_res_600dpi": {"dpi": 600, "color": "RGB"},
+    "journal_tiff": {"format": "TIFF", "dpi": 600, "require": "Pillow + genuine TIFF encoding, CMYK only with a supplied ICC profile"}
+  },
+  "layout_conventions": {
+    "containment": "nested group boxes, not causal arrows",
+    "siblings": "parallel boxes, non-overlapping bounds",
+    "direction": "left-to-right DAG by default; feedback cycles use grid fallback and require visual routing review"
+  }
+}

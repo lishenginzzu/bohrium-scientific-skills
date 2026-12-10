@@ -1,0 +1,4 @@
+SYNTHETIC INTERFACE DEMO — not biological evidence or an official case.
+Input activates Relay. Relay inhibits Output.
+Input and Relay are contained in Module. Output is outside Module.
+Input and Relay belong to the Signal category. Output belongs to the Readout category.

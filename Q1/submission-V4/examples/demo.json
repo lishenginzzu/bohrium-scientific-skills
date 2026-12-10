@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "title": "Synthetic relationship example",
+  "note": "Interface demonstration only; not an experimental result.",
+  "sources": [{"id":"s1","path":"source.txt"}],
+  "canvas": {"width_mm":180,"font_size":10,"dpi":300},
+  "categories": {"Signal":"#DCEAF5","Readout":"#F6E6BF"},
+  "groups": [{"id":"module","label":"Module","evidence":[{"source":"s1","locator":"line 3","quote":"Input and Relay are contained in Module."}]}],
+  "nodes": [
+    {"id":"input","label":"Input","category":"Signal","group":"module","x":38,"y":100,"w":110,"h":54,"evidence":[{"source":"s1","locator":"lines 2–4","quote":"Input activates Relay."}]},
+    {"id":"relay","label":"Relay","category":"Signal","group":"module","x":195,"y":100,"w":110,"h":54,"evidence":[{"source":"s1","locator":"lines 2–4","quote":"Input activates Relay. Relay inhibits Output."}]},
+    {"id":"output","label":"Output","category":"Readout","x":375,"y":100,"w":100,"h":54,"evidence":[{"source":"s1","locator":"lines 2–4","quote":"Relay inhibits Output."}]}
+  ],
+  "edges": [
+    {"id":"activate","source":"input","target":"relay","type":"activation","evidence":[{"source":"s1","locator":"line 2","quote":"Input activates Relay."}]},
+    {"id":"inhibit","source":"relay","target":"output","type":"inhibition","evidence":[{"source":"s1","locator":"line 2","quote":"Relay inhibits Output."}]}
+  ],
+  "uncertainty": [], "changes": []
+}

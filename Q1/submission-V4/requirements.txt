@@ -1,0 +1,7 @@
+# Python 3.10+; SVG, validation and patches use only the standard library.
+# Optional: any one real renderer produces PNG/PDF (PyMuPDF -> Inkscape -> CairoSVG).
+PyMuPDF>=1.24,<3
+Pillow>=10,<13
+jsonschema>=4.20,<5
+# Alternative renderers (install one only if PyMuPDF is unavailable):
+# cairosvg>=2.7   # also needs a system Cairo library; or install Inkscape separately

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "title": "Synthetic two-panel example",
+  "note": "Interface demonstration only; not an experimental result. Cross-panel edge: Relay (a) inhibits Output (b).",
+  "sources": [{"id":"s1","path":"source.txt"}],
+  "canvas": {"width_mm":180,"font_size":10,"dpi":300},
+  "panels": [{"id":"a","label":"a"},{"id":"b","label":"b"}],
+  "categories": {"Signal":"#DCEAF5","Readout":"#F6E6BF"},
+  "groups": [{"id":"module","label":"Module","evidence":[{"source":"s1","locator":"line 3","quote":"Input and Relay are contained in Module."}]}],
+  "nodes": [
+    {"id":"input","label":"Input","category":"Signal","group":"module","panel":"a","evidence":[{"source":"s1","locator":"lines 2–4","quote":"Input activates Relay."}]},
+    {"id":"relay","label":"Relay","category":"Signal","group":"module","panel":"a","evidence":[{"source":"s1","locator":"lines 2–4","quote":"Input activates Relay. Relay inhibits Output."}]},
+    {"id":"output","label":"Output","category":"Readout","panel":"b","evidence":[{"source":"s1","locator":"lines 2–4","quote":"Relay inhibits Output."}]}
+  ],
+  "edges": [
+    {"id":"activate","source":"input","target":"relay","type":"activation","evidence":[{"source":"s1","locator":"line 2","quote":"Input activates Relay."}]},
+    {"id":"inhibit","source":"relay","target":"output","type":"inhibition","evidence":[{"source":"s1","locator":"line 2","quote":"Relay inhibits Output."}]}
+  ],
+  "uncertainty": [], "changes": []
+}
