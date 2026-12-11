@@ -1,0 +1,131 @@
+{
+  "description": "Standardized scientific visual grammar preventing semantic confusion (activation vs inhibition, containment vs parallel, upstream vs downstream).",
+  "relations": {
+    "activation": {
+      "label": "Activation / Promotion",
+      "marker_start": "none",
+      "marker_end": "arrow_solid",
+      "dash": "",
+      "stroke_width": 2.0,
+      "directionality": "directed",
+      "rule": "Pointed solid arrowhead from regulator to activated target. NEVER use T-bar for activation."
+    },
+    "inhibition": {
+      "label": "Inhibition / Repression",
+      "marker_start": "none",
+      "marker_end": "tbar",
+      "dash": "",
+      "stroke_width": 2.0,
+      "directionality": "directed",
+      "rule": "Perpendicular blunt T-bar at target end. NEVER use pointed arrow for inhibition."
+    },
+    "catalysis": {
+      "label": "Catalysis / Enzymatic Assistance",
+      "marker_start": "none",
+      "marker_end": "circle_open",
+      "dash": "5,3",
+      "stroke_width": 1.8,
+      "directionality": "directed",
+      "rule": "Open circle (SBGN catalysis glyph) on target or reaction step."
+    },
+    "binding": {
+      "label": "Physical Binding / Complexation",
+      "marker_start": "diamond_solid",
+      "marker_end": "diamond_solid",
+      "dash": "",
+      "stroke_width": 1.8,
+      "directionality": "bidirectional",
+      "rule": "Symmetric endpoints without directional arrowhead."
+    },
+    "translocation": {
+      "label": "Translocation / Transport",
+      "marker_start": "none",
+      "marker_end": "arrow_open",
+      "dash": "6,4",
+      "stroke_width": 1.8,
+      "directionality": "directed",
+      "rule": "Dashed line with open arrowhead across compartment boundary."
+    },
+    "conversion": {
+      "label": "State / Chemical Conversion",
+      "marker_start": "none",
+      "marker_end": "arrow_solid",
+      "dash": "",
+      "stroke_width": 2.0,
+      "directionality": "directed",
+      "rule": "Solid arrow from substrate/precursor to product/new state."
+    },
+    "sequence": {
+      "label": "Sequential Step / Workflow",
+      "marker_start": "none",
+      "marker_end": "arrow_solid",
+      "dash": "",
+      "stroke_width": 1.8,
+      "directionality": "directed",
+      "rule": "Solid directional flow arrow following left-to-right or top-to-bottom reading order."
+    },
+    "causal": {
+      "label": "Causal Influence",
+      "marker_start": "none",
+      "marker_end": "arrow_solid",
+      "dash": "",
+      "stroke_width": 2.0,
+      "directionality": "directed",
+      "rule": "Directed arrow from cause to effect."
+    },
+    "data_flow": {
+      "label": "Data / Signal Flow",
+      "marker_start": "none",
+      "marker_end": "arrow_open",
+      "dash": "4,3",
+      "stroke_width": 1.6,
+      "directionality": "directed",
+      "rule": "Dashed open-arrow distinguishing information flow from physical step."
+    },
+    "feedback_positive": {
+      "label": "Positive Feedback Loop",
+      "marker_start": "none",
+      "marker_end": "arrow_solid",
+      "dash": "6,3",
+      "stroke_width": 1.8,
+      "directionality": "directed",
+      "rule": "Curved return arc with pointed arrow back to upstream node."
+    },
+    "feedback_negative": {
+      "label": "Negative Feedback Loop",
+      "marker_start": "none",
+      "marker_end": "tbar",
+      "dash": "6,3",
+      "stroke_width": 1.8,
+      "directionality": "directed",
+      "rule": "Curved return arc with blunt T-bar back to upstream node."
+    },
+    "association": {
+      "label": "Association / Undirected Link",
+      "marker_start": "none",
+      "marker_end": "none",
+      "dash": "3,3",
+      "stroke_width": 1.5,
+      "directionality": "undirected",
+      "rule": "Dotted undirected line when source does not specify directionality."
+    },
+    "containment_link": {
+      "label": "Part-Of / Containment Reference",
+      "marker_start": "none",
+      "marker_end": "none",
+      "dash": "2,3",
+      "stroke_width": 1.2,
+      "directionality": "undirected",
+      "rule": "Prefer visual nesting inside a compartment; use link only when nesting is geometrically impossible."
+    }
+  },
+  "layer_order": [
+    "layer-background",
+    "layer-panels",
+    "layer-compartments",
+    "layer-edges",
+    "layer-nodes",
+    "layer-annotations",
+    "layer-legend"
+  ]
+}

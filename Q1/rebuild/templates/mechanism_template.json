@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0.0",
+  "title": "[TEMPLATE] Signaling / Mechanism Pathway Schematic",
+  "diagram_type": "mechanism",
+  "journal_preset": "nature_double",
+  "palette": "okabe_ito",
+  "canvas": {
+    "width": 1080,
+    "height": 640,
+    "unit": "px",
+    "background": "#FFFFFF",
+    "padding": 28,
+    "font_family": "DejaVu Sans, Arial, Helvetica, sans-serif"
+  },
+  "sources": [
+    {
+      "source_id": "S1",
+      "file": "<replace_with_actual_source_file>",
+      "locator": "<page/section/line>",
+      "excerpt": "<verbatim_evidence_excerpt>",
+      "source_type": "text"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "comp_extracellular",
+      "label": "Extracellular Space",
+      "parent_id": null,
+      "x": 40,
+      "y": 70,
+      "width": 1000,
+      "height": 120,
+      "style": "shaded_band",
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "comp_cytoplasm",
+      "label": "Cytoplasm",
+      "parent_id": null,
+      "x": 40,
+      "y": 210,
+      "width": 1000,
+      "height": 180,
+      "style": "membrane",
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "comp_nucleus",
+      "label": "Nucleus",
+      "parent_id": "comp_cytoplasm",
+      "x": 640,
+      "y": 240,
+      "width": 370,
+      "height": 130,
+      "style": "dashed_group",
+      "source_refs": ["S1"]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ligand",
+      "label": "Ligand / Stimulus",
+      "category": "Signal",
+      "shape": "pill",
+      "compartment_id": "comp_extracellular",
+      "x": 180,
+      "y": 135,
+      "width": 160,
+      "height": 46,
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "receptor",
+      "label": "Receptor",
+      "category": "Receptor",
+      "shape": "hexagon",
+      "compartment_id": "comp_cytoplasm",
+      "x": 180,
+      "y": 285,
+      "width": 150,
+      "height": 50,
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "kinase",
+      "label": "Intermediate Kinase",
+      "category": "Effector",
+      "shape": "rounded_rect",
+      "compartment_id": "comp_cytoplasm",
+      "x": 440,
+      "y": 285,
+      "width": 170,
+      "height": 52,
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "inhibitor",
+      "label": "Negative Regulator",
+      "category": "Inhibitor",
+      "shape": "rounded_rect",
+      "compartment_id": "comp_cytoplasm",
+      "x": 440,
+      "y": 430,
+      "width": 170,
+      "height": 46,
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "tf",
+      "label": "Transcription Factor",
+      "category": "Nuclear Target",
+      "shape": "ellipse",
+      "compartment_id": "comp_nucleus",
+      "x": 825,
+      "y": 305,
+      "width": 180,
+      "height": 54,
+      "source_refs": ["S1"]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "ligand",
+      "target": "receptor",
+      "relation": "binding",
+      "label": "binds",
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "e2",
+      "source": "receptor",
+      "target": "kinase",
+      "relation": "activation",
+      "label": "activates",
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "e3",
+      "source": "inhibitor",
+      "target": "kinase",
+      "relation": "inhibition",
+      "label": "inhibits",
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "e4",
+      "source": "kinase",
+      "target": "tf",
+      "relation": "translocation",
+      "label": "nuclear import",
+      "source_refs": ["S1"]
+    }
+  ],
+  "annotations": [],
+  "legend": {
+    "enabled": true,
+    "title": "Legend",
+    "position": "bottom",
+    "auto_sync_from_nodes": true,
+    "auto_sync_from_edges": true
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "version": "1.1",
+  "description": "[EXAMPLE ONLY] Source-preserving edit operations applied to an existing SVG.",
+  "operations": [
+    {
+      "op_id": "edit_rename_kinase",
+      "op": "replace_text",
+      "target_id": "node-kinase_a",
+      "new_text": "Kinase A (Active)",
+      "source_refs": ["EX_S2"],
+      "reason": "Clarify active state label while preserving compartment and edges."
+    },
+    {
+      "op_id": "edit_highlight_tf",
+      "op": "set_attribute",
+      "target_id": "node-tf_x",
+      "attribute": "stroke-width",
+      "value": "2.6",
+      "source_refs": ["EX_S2"],
+      "reason": "Emphasize nuclear endpoint."
+    },
+    {
+      "op_id": "edit_add_version_note",
+      "op": "add_annotation",
+      "id": "ann-rev-1-1",
+      "x": 1040,
+      "y": 494,
+      "anchor": "end",
+      "font_size": 11.5,
+      "color": "#64748B",
+      "text": "Revision v1.1 (source-preserving edit)",
+      "source_refs": ["EX_S2"],
+      "reason": "Record revision provenance."
+    }
+  ]
+}

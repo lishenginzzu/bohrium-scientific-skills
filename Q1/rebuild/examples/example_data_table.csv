@@ -1,0 +1,5 @@
+step_id,mean_yield,unit,stage_group
+step_prep,94.2,%,Sample Prep
+step_enrich,81.5,%,Enrichment
+step_assay,98.0,%,Quantification
+step_qc,96.4,%,Quality Control

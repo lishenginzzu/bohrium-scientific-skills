@@ -1,0 +1,105 @@
+{
+  "description": "Colorblind-safe scientific palettes with paired soft fills, high-contrast strokes, and readable dark text.",
+  "palettes": {
+    "okabe_ito": {
+      "name": "Okabe-Ito Colorblind-Safe",
+      "colors": [
+        { "name": "sky_blue", "fill": "#DDF0FB", "stroke": "#0072B2", "accent": "#0072B2", "text": "#0B2545" },
+        { "name": "orange", "fill": "#FCEBD5", "stroke": "#E69F00", "accent": "#D55E00", "text": "#3B2300" },
+        { "name": "bluish_green", "fill": "#D7F3EB", "stroke": "#009E73", "accent": "#009E73", "text": "#063729" },
+        { "name": "vermilion", "fill": "#FBE1D8", "stroke": "#D55E00", "accent": "#D55E00", "text": "#471B00" },
+        { "name": "reddish_purple", "fill": "#F4DFEB", "stroke": "#CC79A7", "accent": "#9E3E75", "text": "#3E142D" },
+        { "name": "blue_light", "fill": "#E4F3FC", "stroke": "#56B4E9", "accent": "#1E81B0", "text": "#0E2F44" },
+        { "name": "yellow_soft", "fill": "#FBF7D5", "stroke": "#B8A600", "accent": "#9A8B00", "text": "#363100" },
+        { "name": "slate", "fill": "#ECEFF4", "stroke": "#4C566A", "accent": "#2E3440", "text": "#1E242B" }
+      ],
+      "compartments": [
+        { "fill": "#F7FAFC", "stroke": "#94A3B8" },
+        { "fill": "#F2F8F6", "stroke": "#6BA396" },
+        { "fill": "#FDF8F3", "stroke": "#C79B6B" },
+        { "fill": "#F7F4FA", "stroke": "#9E84B5" }
+      ],
+      "semantic_edges": {
+        "activation": "#0072B2",
+        "inhibition": "#D55E00",
+        "catalysis": "#009E73",
+        "binding": "#4C566A",
+        "translocation": "#9E3E75",
+        "conversion": "#0072B2",
+        "sequence": "#2E3440",
+        "causal": "#0072B2",
+        "data_flow": "#009E73",
+        "feedback_positive": "#0072B2",
+        "feedback_negative": "#D55E00",
+        "association": "#64748B",
+        "containment_link": "#64748B"
+      }
+    },
+    "tol_muted": {
+      "name": "Paul Tol Muted Scientific",
+      "colors": [
+        { "name": "indigo", "fill": "#E2E4F3", "stroke": "#332288", "accent": "#332288", "text": "#181044" },
+        { "name": "teal", "fill": "#DCEDEA", "stroke": "#44AA99", "accent": "#2C7D70", "text": "#133B34" },
+        { "name": "sand", "fill": "#F6EFE0", "stroke": "#DDCC77", "accent": "#A89639", "text": "#3E3610" },
+        { "name": "rose", "fill": "#F4E1E6", "stroke": "#CC6677", "accent": "#A63D50", "text": "#42151E" },
+        { "name": "cyan", "fill": "#E4F4FA", "stroke": "#88CCEE", "accent": "#3D92BE", "text": "#123447" },
+        { "name": "green", "fill": "#DFECE1", "stroke": "#117733", "accent": "#117733", "text": "#073617" },
+        { "name": "purple", "fill": "#EFE0EC", "stroke": "#AA4499", "accent": "#822873", "text": "#3A1033" },
+        { "name": "olive", "fill": "#EEEECC", "stroke": "#999933", "accent": "#73731F", "text": "#2F2F0B" }
+      ],
+      "compartments": [
+        { "fill": "#F8F9FC", "stroke": "#8C96B0" },
+        { "fill": "#F4F9F7", "stroke": "#6EA69A" },
+        { "fill": "#FAF7F2", "stroke": "#BDA979" }
+      ],
+      "semantic_edges": {
+        "activation": "#117733",
+        "inhibition": "#CC6677",
+        "catalysis": "#44AA99",
+        "binding": "#332288",
+        "translocation": "#AA4499",
+        "conversion": "#332288",
+        "sequence": "#2D3748",
+        "causal": "#332288",
+        "data_flow": "#44AA99",
+        "feedback_positive": "#117733",
+        "feedback_negative": "#CC6677",
+        "association": "#64748B",
+        "containment_link": "#64748B"
+      }
+    },
+    "npg_clean": {
+      "name": "Nature Publishing Group Clean",
+      "colors": [
+        { "name": "npg_blue", "fill": "#E0F1F8", "stroke": "#3C5488", "accent": "#3C5488", "text": "#1A2742" },
+        { "name": "npg_red", "fill": "#FCE3DE", "stroke": "#E64B35", "accent": "#C93520", "text": "#4A150D" },
+        { "name": "npg_teal", "fill": "#DBF3EF", "stroke": "#00A087", "accent": "#007F6B", "text": "#063B33" },
+        { "name": "npg_sky", "fill": "#E3F4FA", "stroke": "#4DBBD5", "accent": "#2A8FA8", "text": "#0F3842" },
+        { "name": "npg_salmon", "fill": "#FDECE6", "stroke": "#F39B7F", "accent": "#C96A4C", "text": "#472115" },
+        { "name": "npg_brown", "fill": "#EFE7E1", "stroke": "#7E6148", "accent": "#5C4532", "text": "#2A1F16" },
+        { "name": "npg_mint", "fill": "#E5F5EC", "stroke": "#91D1C2", "accent": "#4F9E8B", "text": "#173D34" },
+        { "name": "npg_slate", "fill": "#EDF0F5", "stroke": "#8491B4", "accent": "#4E5B7D", "text": "#1F2638" }
+      ],
+      "compartments": [
+        { "fill": "#F7F9FC", "stroke": "#8491B4" },
+        { "fill": "#F3FAF8", "stroke": "#6BBAA8" },
+        { "fill": "#FDF7F5", "stroke": "#D69482" }
+      ],
+      "semantic_edges": {
+        "activation": "#00A087",
+        "inhibition": "#E64B35",
+        "catalysis": "#4DBBD5",
+        "binding": "#3C5488",
+        "translocation": "#7E6148",
+        "conversion": "#3C5488",
+        "sequence": "#2B3445",
+        "causal": "#3C5488",
+        "data_flow": "#00A087",
+        "feedback_positive": "#00A087",
+        "feedback_negative": "#E64B35",
+        "association": "#64748B",
+        "containment_link": "#64748B"
+      }
+    }
+  }
+}

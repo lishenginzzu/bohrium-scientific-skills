@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0.0",
+  "title": "[TEMPLATE] Structural Containment & Hierarchy Schematic",
+  "diagram_type": "hierarchy",
+  "journal_preset": "nature_double",
+  "palette": "npg_clean",
+  "canvas": {
+    "width": 1080,
+    "height": 620,
+    "unit": "px",
+    "background": "#FFFFFF",
+    "padding": 28,
+    "font_family": "DejaVu Sans, Arial, Helvetica, sans-serif"
+  },
+  "sources": [
+    {
+      "source_id": "S1",
+      "file": "<replace_with_actual_source_file>",
+      "locator": "<page/section>",
+      "excerpt": "<verbatim_evidence_excerpt>",
+      "source_type": "text"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "system_root",
+      "label": "Parent System Boundary",
+      "parent_id": null,
+      "x": 50,
+      "y": 80,
+      "width": 980,
+      "height": 380,
+      "style": "module",
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "subsystem_a",
+      "label": "Subsystem A (Contained)",
+      "parent_id": "system_root",
+      "x": 85,
+      "y": 135,
+      "width": 420,
+      "height": 290,
+      "style": "region",
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "subsystem_b",
+      "label": "Subsystem B (Contained)",
+      "parent_id": "system_root",
+      "x": 565,
+      "y": 135,
+      "width": 430,
+      "height": 290,
+      "style": "region",
+      "source_refs": ["S1"]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "comp_a1",
+      "label": "Component A1",
+      "category": "Core Module",
+      "shape": "rounded_rect",
+      "compartment_id": "subsystem_a",
+      "x": 295,
+      "y": 225,
+      "width": 200,
+      "height": 54,
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "comp_a2",
+      "label": "Component A2",
+      "category": "Sub-unit",
+      "shape": "rounded_rect",
+      "compartment_id": "subsystem_a",
+      "x": 295,
+      "y": 335,
+      "width": 200,
+      "height": 54,
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "comp_b1",
+      "label": "Component B1",
+      "category": "Interface",
+      "shape": "rounded_rect",
+      "compartment_id": "subsystem_b",
+      "x": 780,
+      "y": 280,
+      "width": 220,
+      "height": 64,
+      "source_refs": ["S1"]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "comp_a1",
+      "target": "comp_a2",
+      "relation": "causal",
+      "label": "controls",
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "e2",
+      "source": "comp_a2",
+      "target": "comp_b1",
+      "relation": "data_flow",
+      "label": "interface signal",
+      "source_refs": ["S1"]
+    }
+  ],
+  "annotations": [],
+  "legend": {
+    "enabled": true,
+    "title": "Legend",
+    "position": "bottom",
+    "auto_sync_from_nodes": true,
+    "auto_sync_from_edges": true
+  }
+}

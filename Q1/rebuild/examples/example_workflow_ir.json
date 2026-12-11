@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "EXAMPLE_SYNTHETIC_WORKFLOW_02",
+  "title": "[EXAMPLE] Synthetic Data-Bound Experimental Workflow",
+  "subtitle": "Values and legend categories are synchronized directly from example_data_table.csv",
+  "diagram_type": "workflow",
+  "journal_preset": "nature_double",
+  "palette": "tol_muted",
+  "canvas": {
+    "width": 1080,
+    "height": 480,
+    "unit": "px",
+    "background": "#FFFFFF",
+    "padding": 28,
+    "font_family": "DejaVu Sans, Arial, Helvetica, sans-serif"
+  },
+  "sources": [
+    {
+      "source_id": "EX_W1",
+      "file": "example_data_table.csv",
+      "locator": "table header & rows 1-4",
+      "excerpt": "Synthetic example workflow recovery rates by processing stage.",
+      "source_type": "table"
+    }
+  ],
+  "compartments": [],
+  "nodes": [
+    {
+      "id": "step_prep",
+      "label": "Tissue Lysis & Extraction",
+      "category": "Pending",
+      "shape": "rounded_rect",
+      "x": 150,
+      "y": 215,
+      "width": 200,
+      "height": 64,
+      "data_binding": {
+        "table_file": "example_data_table.csv",
+        "key_column": "step_id",
+        "key_value": "step_prep",
+        "value_column": "mean_yield",
+        "unit_column": "unit",
+        "category_column": "stage_group",
+        "label_template": "Yield: {mean_yield}{unit}"
+      },
+      "source_refs": ["EX_W1"]
+    },
+    {
+      "id": "step_enrich",
+      "label": "Affinity Enrichment",
+      "category": "Pending",
+      "shape": "rounded_rect",
+      "x": 410,
+      "y": 215,
+      "width": 200,
+      "height": 64,
+      "data_binding": {
+        "table_file": "example_data_table.csv",
+        "key_column": "step_id",
+        "key_value": "step_enrich",
+        "value_column": "mean_yield",
+        "unit_column": "unit",
+        "category_column": "stage_group",
+        "label_template": "Yield: {mean_yield}{unit}"
+      },
+      "source_refs": ["EX_W1"]
+    },
+    {
+      "id": "step_assay",
+      "label": "LC-MS Quantification",
+      "category": "Pending",
+      "shape": "rounded_rect",
+      "x": 670,
+      "y": 215,
+      "width": 200,
+      "height": 64,
+      "data_binding": {
+        "table_file": "example_data_table.csv",
+        "key_column": "step_id",
+        "key_value": "step_assay",
+        "value_column": "mean_yield",
+        "unit_column": "unit",
+        "category_column": "stage_group",
+        "label_template": "Yield: {mean_yield}{unit}"
+      },
+      "source_refs": ["EX_W1"]
+    },
+    {
+      "id": "step_qc",
+      "label": "QC Gate & Export",
+      "category": "Pending",
+      "shape": "pill",
+      "x": 930,
+      "y": 215,
+      "width": 190,
+      "height": 64,
+      "data_binding": {
+        "table_file": "example_data_table.csv",
+        "key_column": "step_id",
+        "key_value": "step_qc",
+        "value_column": "mean_yield",
+        "unit_column": "unit",
+        "category_column": "stage_group",
+        "label_template": "Pass: {mean_yield}{unit}"
+      },
+      "source_refs": ["EX_W1"]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "step_prep",
+      "target": "step_enrich",
+      "relation": "sequence",
+      "source_refs": ["EX_W1"]
+    },
+    {
+      "id": "e2",
+      "source": "step_enrich",
+      "target": "step_assay",
+      "relation": "sequence",
+      "source_refs": ["EX_W1"]
+    },
+    {
+      "id": "e3",
+      "source": "step_assay",
+      "target": "step_qc",
+      "relation": "data_flow",
+      "label": "spectra",
+      "source_refs": ["EX_W1"]
+    }
+  ],
+  "annotations": [],
+  "legend": {
+    "enabled": true,
+    "title": "Stage & Flow Legend (Data-Driven)",
+    "position": "bottom",
+    "auto_sync_from_nodes": true,
+    "auto_sync_from_edges": true
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "EXAMPLE_SYNTHETIC_MECHANISM_01",
+  "title": "[EXAMPLE] Synthetic Cellular Stress Signaling Pathway",
+  "subtitle": "Illustrative example only — demonstrates compartments, activation vs inhibition, and provenance",
+  "diagram_type": "mechanism",
+  "journal_preset": "nature_double",
+  "palette": "okabe_ito",
+  "canvas": {
+    "width": 1080,
+    "height": 640,
+    "unit": "px",
+    "background": "#FFFFFF",
+    "padding": 28,
+    "font_family": "DejaVu Sans, Arial, Helvetica, sans-serif"
+  },
+  "sources": [
+    {
+      "source_id": "EX_S1",
+      "file": "synthetic_source_note.txt",
+      "locator": "paragraph 1",
+      "excerpt": "Synthetic example: Stress ligand binds surface receptor R1, activating Kinase A.",
+      "source_type": "text"
+    },
+    {
+      "source_id": "EX_S2",
+      "file": "synthetic_source_note.txt",
+      "locator": "paragraph 2",
+      "excerpt": "Synthetic example: Phosphatase P1 inhibits Kinase A; active Kinase A promotes TF-X nuclear translocation.",
+      "source_type": "text"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "comp_extra",
+      "label": "Extracellular Region",
+      "parent_id": null,
+      "x": 40,
+      "y": 72,
+      "width": 1000,
+      "height": 108,
+      "style": "shaded_band",
+      "source_refs": ["EX_S1"]
+    },
+    {
+      "id": "comp_cyto",
+      "label": "Cytoplasm",
+      "parent_id": null,
+      "x": 40,
+      "y": 196,
+      "width": 1000,
+      "height": 276,
+      "style": "membrane",
+      "source_refs": ["EX_S1", "EX_S2"]
+    },
+    {
+      "id": "comp_nuc",
+      "label": "Nucleus",
+      "parent_id": "comp_cyto",
+      "x": 690,
+      "y": 236,
+      "width": 320,
+      "height": 200,
+      "style": "dashed_group",
+      "source_refs": ["EX_S2"]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ligand",
+      "label": "Stress Ligand",
+      "sublabel": "10 nM (synthetic)",
+      "category": "Extracellular Signal",
+      "shape": "pill",
+      "compartment_id": "comp_extra",
+      "x": 190,
+      "y": 132,
+      "width": 170,
+      "height": 48,
+      "source_refs": ["EX_S1"]
+    },
+    {
+      "id": "receptor",
+      "label": "Receptor R1",
+      "category": "Receptor",
+      "shape": "hexagon",
+      "compartment_id": "comp_cyto",
+      "x": 190,
+      "y": 288,
+      "width": 165,
+      "height": 54,
+      "source_refs": ["EX_S1"]
+    },
+    {
+      "id": "kinase_a",
+      "label": "Kinase A",
+      "sublabel": "Phosphorylated",
+      "category": "Effector Enzyme",
+      "shape": "rounded_rect",
+      "compartment_id": "comp_cyto",
+      "x": 470,
+      "y": 288,
+      "width": 175,
+      "height": 56,
+      "source_refs": ["EX_S1", "EX_S2"]
+    },
+    {
+      "id": "phos_p1",
+      "label": "Phosphatase P1",
+      "category": "Negative Regulator",
+      "shape": "rounded_rect",
+      "compartment_id": "comp_cyto",
+      "x": 470,
+      "y": 412,
+      "width": 175,
+      "height": 48,
+      "source_refs": ["EX_S2"]
+    },
+    {
+      "id": "tf_x",
+      "label": "Transcription Factor X",
+      "sublabel": "Target gene induction",
+      "category": "Nuclear Target",
+      "shape": "ellipse",
+      "compartment_id": "comp_nuc",
+      "x": 850,
+      "y": 336,
+      "width": 220,
+      "height": 64,
+      "source_refs": ["EX_S2"]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_bind",
+      "source": "ligand",
+      "target": "receptor",
+      "relation": "binding",
+      "label": "binds",
+      "source_refs": ["EX_S1"]
+    },
+    {
+      "id": "e_act",
+      "source": "receptor",
+      "target": "kinase_a",
+      "relation": "activation",
+      "label": "activates",
+      "source_refs": ["EX_S1"]
+    },
+    {
+      "id": "e_inh",
+      "source": "phos_p1",
+      "target": "kinase_a",
+      "relation": "inhibition",
+      "label": "dephosphorylates",
+      "source_refs": ["EX_S2"]
+    },
+    {
+      "id": "e_trans",
+      "source": "kinase_a",
+      "target": "tf_x",
+      "relation": "translocation",
+      "label": "nuclear import",
+      "source_refs": ["EX_S2"]
+    },
+    {
+      "id": "e_fb",
+      "source": "tf_x",
+      "target": "phos_p1",
+      "relation": "feedback_negative",
+      "label": "feedback",
+      "routing": "curved",
+      "curve_offset": 45,
+      "source_refs": ["EX_S2"]
+    }
+  ],
+  "annotations": [
+    {
+      "id": "ann_note",
+      "text": "Synthetic Example Only — Demonstrates visual grammar (arrow = activation, T-bar = inhibition).",
+      "x": 40,
+      "y": 494,
+      "font_size": 10.5,
+      "color": "#475569",
+      "source_refs": ["EX_S1"]
+    }
+  ],
+  "legend": {
+    "enabled": true,
+    "title": "Legend (Auto-Synced)",
+    "position": "bottom",
+    "auto_sync_from_nodes": true,
+    "auto_sync_from_edges": true
+  }
+}

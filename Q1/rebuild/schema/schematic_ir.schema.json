@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bohrium-skill.local/schemas/schematic_ir.schema.json",
+  "title": "Source-Bound Scientific Schematic Intermediate Representation (IR)",
+  "description": "Deterministic, provenance-anchored specification for generating and updating editable scientific schematics (workflows, structural hierarchies, and biological/physical mechanisms).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "diagram_type",
+    "canvas",
+    "sources",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "case_id": {
+      "type": "string",
+      "description": "Original case identifier from /input/case.json when running in evaluation."
+    },
+    "title": {
+      "type": "string",
+      "description": "Figure title (optional if placed in caption outside figure)."
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "diagram_type": {
+      "type": "string",
+      "enum": [
+        "mechanism",
+        "workflow",
+        "hierarchy",
+        "hybrid"
+      ],
+      "description": "Primary schematic category governing layout and grammar checks."
+    },
+    "journal_preset": {
+      "type": "string",
+      "default": "nature_double",
+      "description": "Key in presets/journal_presets.json (e.g., nature_single, nature_double, cell_full, science_double, ieee_double, slide_16_9)."
+    },
+    "palette": {
+      "type": "string",
+      "default": "okabe_ito",
+      "description": "Key in presets/palettes.json."
+    },
+    "canvas": {
+      "type": "object",
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "number", "minimum": 120 },
+        "height": { "type": "number", "minimum": 80 },
+        "unit": { "type": "string", "enum": ["px", "mm", "pt"], "default": "px" },
+        "background": { "type": "string", "default": "#FFFFFF" },
+        "padding": { "type": "number", "default": 24 },
+        "font_family": { "type": "string", "default": "DejaVu Sans, Arial, Helvetica, sans-serif" }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "description": "Authoritative source registry; every entity/edge/value cites source_id from here.",
+      "items": {
+        "type": "object",
+        "required": ["source_id", "file", "locator"],
+        "properties": {
+          "source_id": { "type": "string" },
+          "file": { "type": "string" },
+          "locator": { "type": "string", "description": "Page, section, paragraph, line, or table row/column." },
+          "excerpt": { "type": "string", "description": "Short verbatim evidence quote or numerical entry." },
+          "source_type": { "type": "string", "enum": ["text", "pdf", "table", "svg", "image", "task_spec"] }
+        }
+      }
+    },
+    "panels": {
+      "type": "array",
+      "description": "Optional multi-panel layout regions with panel labels (A, B, C...).",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "x", "y", "width", "height"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string", "description": "Panel letter such as A, B, C." },
+          "title": { "type": "string" },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "width": { "type": "number" },
+          "height": { "type": "number" },
+          "fill": { "type": "string" },
+          "stroke": { "type": "string" }
+        }
+      }
+    },
+    "compartments": {
+      "type": "array",
+      "description": "Hierarchical containers / biological compartments / system subsystems expressing containment.",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "source_refs"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "parent_id": { "type": ["string", "null"] },
+          "panel_id": { "type": ["string", "null"] },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "width": { "type": "number" },
+          "height": { "type": "number" },
+          "style": {
+            "type": "string",
+            "enum": ["membrane", "region", "module", "dashed_group", "shaded_band"],
+            "default": "region"
+          },
+          "fill": { "type": "string" },
+          "stroke": { "type": "string" },
+          "source_refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "description": "Scientific entities, process steps, components, or states.",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "category", "source_refs"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "sublabel": { "type": "string" },
+          "category": { "type": "string", "description": "Semantic class linked to legend and palette." },
+          "shape": {
+            "type": "string",
+            "enum": ["rounded_rect", "rect", "ellipse", "pill", "diamond", "hexagon", "cylinder", "text_only"],
+            "default": "rounded_rect"
+          },
+          "compartment_id": { "type": ["string", "null"] },
+          "panel_id": { "type": ["string", "null"] },
+          "x": { "type": "number", "description": "Center X coordinate (auto-computed if omitted)." },
+          "y": { "type": "number", "description": "Center Y coordinate (auto-computed if omitted)." },
+          "width": { "type": "number" },
+          "height": { "type": "number" },
+          "rank": { "type": "integer", "description": "Optional topological layer/column index for auto-layout." },
+          "order": { "type": "integer", "description": "Optional ordering within rank." },
+          "value": { "type": ["number", "string", "null"] },
+          "unit": { "type": ["string", "null"] },
+          "data_binding": {
+            "type": "object",
+            "description": "Optional binding to external CSV/TSV/JSON table row.",
+            "properties": {
+              "table_file": { "type": "string" },
+              "key_column": { "type": "string" },
+              "key_value": { "type": "string" },
+              "value_column": { "type": "string" },
+              "unit_column": { "type": "string" },
+              "category_column": { "type": "string" },
+              "label_template": { "type": "string" }
+            }
+          },
+          "fill": { "type": "string" },
+          "stroke": { "type": "string" },
+          "text_color": { "type": "string" },
+          "source_refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "uncertainty": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "description": "Directed or undirected scientific relationships with strict visual grammar.",
+      "items": {
+        "type": "object",
+        "required": ["id", "source", "target", "relation", "source_refs"],
+        "properties": {
+          "id": { "type": "string" },
+          "source": { "type": "string" },
+          "target": { "type": "string" },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "activation",
+              "inhibition",
+              "catalysis",
+              "binding",
+              "translocation",
+              "conversion",
+              "sequence",
+              "causal",
+              "data_flow",
+              "feedback_positive",
+              "feedback_negative",
+              "association",
+              "containment_link"
+            ]
+          },
+          "label": { "type": "string" },
+          "value": { "type": ["number", "string", "null"] },
+          "unit": { "type": ["string", "null"] },
+          "routing": {
+            "type": "string",
+            "enum": ["auto", "straight", "curved", "orthogonal", "elbow_h", "elbow_v"],
+            "default": "auto"
+          },
+          "curve_offset": { "type": "number", "default": 0 },
+          "waypoints": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": { "type": "number" }
+            }
+          },
+          "stroke": { "type": "string" },
+          "stroke_width": { "type": "number" },
+          "dashed": { "type": "boolean" },
+          "source_refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "uncertainty": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "annotations": {
+      "type": "array",
+      "description": "Callouts, scale bars, statistical/condition notes, and unit explanations.",
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "x", "y", "source_refs"],
+        "properties": {
+          "id": { "type": "string" },
+          "text": { "type": "string" },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "anchor": { "type": "string", "enum": ["start", "middle", "end"], "default": "start" },
+          "font_size": { "type": "number" },
+          "font_weight": { "type": "string", "enum": ["normal", "bold"], "default": "normal" },
+          "color": { "type": "string" },
+          "target_node_id": { "type": ["string", "null"] },
+          "source_refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "legend": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean", "default": true },
+        "title": { "type": "string", "default": "Legend" },
+        "position": {
+          "type": "string",
+          "enum": ["bottom", "right", "top_right", "bottom_right", "custom"],
+          "default": "bottom"
+        },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "auto_sync_from_nodes": { "type": "boolean", "default": true },
+        "auto_sync_from_edges": { "type": "boolean", "default": true },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key", "label", "kind"],
+            "properties": {
+              "key": { "type": "string" },
+              "label": { "type": "string" },
+              "kind": { "type": "string", "enum": ["node_category", "edge_relation", "compartment", "scale"] },
+              "color": { "type": "string" },
+              "stroke": { "type": "string" },
+              "shape": { "type": "string" },
+              "relation": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "description": "Explicitly recorded source contradictions or ambiguities rather than silent guesses.",
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "source_refs"],
+        "properties": {
+          "id": { "type": "string" },
+          "description": { "type": "string" },
+          "source_refs": { "type": "array", "items": { "type": "string" } },
+          "resolution": { "type": "string" }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "version": { "type": "string", "default": "1.0" },
+        "created_by": { "type": "string", "default": "scientific-schematic-studio" },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

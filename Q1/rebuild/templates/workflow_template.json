@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0.0",
+  "title": "[TEMPLATE] Experimental / Computational Workflow Schematic",
+  "diagram_type": "workflow",
+  "journal_preset": "nature_double",
+  "palette": "tol_muted",
+  "canvas": {
+    "width": 1080,
+    "height": 540,
+    "unit": "px",
+    "background": "#FFFFFF",
+    "padding": 28,
+    "font_family": "DejaVu Sans, Arial, Helvetica, sans-serif"
+  },
+  "sources": [
+    {
+      "source_id": "S1",
+      "file": "<replace_with_actual_source_file>",
+      "locator": "<page/section/table>",
+      "excerpt": "<verbatim_evidence_excerpt>",
+      "source_type": "text"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "stage_prep",
+      "label": "Stage 1: Sample Preparation",
+      "parent_id": null,
+      "x": 40,
+      "y": 90,
+      "width": 300,
+      "height": 280,
+      "style": "region",
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "stage_proc",
+      "label": "Stage 2: Processing & Assay",
+      "parent_id": null,
+      "x": 390,
+      "y": 90,
+      "width": 300,
+      "height": 280,
+      "style": "region",
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "stage_eval",
+      "label": "Stage 3: Quantification & QC",
+      "parent_id": null,
+      "x": 740,
+      "y": 90,
+      "width": 300,
+      "height": 280,
+      "style": "region",
+      "source_refs": ["S1"]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "step_input",
+      "label": "Input Material",
+      "sublabel": "Condition / Sample",
+      "category": "Input",
+      "shape": "cylinder",
+      "compartment_id": "stage_prep",
+      "x": 190,
+      "y": 175,
+      "width": 190,
+      "height": 56,
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "step_prep",
+      "label": "Pre-treatment",
+      "category": "Process",
+      "shape": "rounded_rect",
+      "compartment_id": "stage_prep",
+      "x": 190,
+      "y": 295,
+      "width": 190,
+      "height": 52,
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "step_assay",
+      "label": "Core Assay / Model",
+      "category": "Process",
+      "shape": "rounded_rect",
+      "compartment_id": "stage_proc",
+      "x": 540,
+      "y": 235,
+      "width": 200,
+      "height": 56,
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "step_qc",
+      "label": "Quality Gate",
+      "category": "Decision",
+      "shape": "diamond",
+      "compartment_id": "stage_eval",
+      "x": 890,
+      "y": 175,
+      "width": 160,
+      "height": 64,
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "step_out",
+      "label": "Validated Output",
+      "category": "Output",
+      "shape": "pill",
+      "compartment_id": "stage_eval",
+      "x": 890,
+      "y": 300,
+      "width": 190,
+      "height": 50,
+      "source_refs": ["S1"]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "step_input",
+      "target": "step_prep",
+      "relation": "sequence",
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "e2",
+      "source": "step_prep",
+      "target": "step_assay",
+      "relation": "sequence",
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "e3",
+      "source": "step_assay",
+      "target": "step_qc",
+      "relation": "data_flow",
+      "source_refs": ["S1"]
+    },
+    {
+      "id": "e4",
+      "source": "step_qc",
+      "target": "step_out",
+      "relation": "sequence",
+      "label": "Pass",
+      "source_refs": ["S1"]
+    }
+  ],
+  "annotations": [],
+  "legend": {
+    "enabled": true,
+    "title": "Legend",
+    "position": "bottom",
+    "auto_sync_from_nodes": true,
+    "auto_sync_from_edges": true
+  }
+}
